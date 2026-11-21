@@ -2,7 +2,7 @@
 title: Certification
 path: coaches/certification
 legacyUrl: /volunteers/coaches/certification/
-updated: 2026-09-07
+updated: 2026-11-17
 sidebar: |-
   ![](/assets/legacy/Image/Coach/G8-Halloween-Soccer-2.jpg)
 
@@ -48,10 +48,6 @@ Wednesday, Sept 9. 6:15 PM - 7:30 PM
 
 Unity Center, 213 W 58th Street
 
-Alternate session date/time:
-
-Wednesday, Sept 16. 6:30 PM - 7:30 PM
-
 **Outdoor session**
 
 Saturday, Sept 12, 9:00 AM - 9:50 AM
@@ -67,10 +63,6 @@ RSP 101
 Wednesday, Sept 9. 7:45 PM - 9:00 PM
 
 Unity Center, 213 W 58th Street
-
-Alternate session date/time:
-
-Wednesday, Sept 16. 7:45 PM - 9:00 PM
 
 **Outdoor session**
 
@@ -88,10 +80,6 @@ Thursday, Sept 10. 6:15 PM - 7:45 PM
 
 Unity Center, 213 W 58th Street
 
-Alternate session date/time:
-
-Thursday, Sept 17. 6:15 PM - 7:45 PM
-
 **Outdoor session**
 
 Saturday, Sept 12, 11:00 AM - 12:20 PM
@@ -105,10 +93,6 @@ RSP 101
 **Prerequisite course**
 
 12U Coach Online in AYSOU
-
-Alternate session date/time:
-
-Thursday, Sept 17. 8:00 PM - 9:30 PM
 
 **Lecture session**
 

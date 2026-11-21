@@ -2,7 +2,7 @@
 title: Fall 2026
 path: core/divisions/fall-2026
 legacyUrl: /programs/core/divisions/fall-2026/
-updated: 2026-10-02
+updated: 2026-10-23
 sidebar: |-
   ![](/assets/legacy/Image/Core/wssl-core-11.jpeg)
 
@@ -173,7 +173,7 @@ sidebar: |-
 | On-Field Format | 7 v 7 including keeper |
 | Practice | 45 minutes pre-game |
 | Game Length | 55 minute game with two 25-minute halves. Two substitution breaks in each half |
-| Footwear | Sneakers or turf shoes (NO CLEATS) |
+| Footwear | Sneakers or turf shoes; plastic/grass cleats allowed |
 
 <a id="B10"></a>
 

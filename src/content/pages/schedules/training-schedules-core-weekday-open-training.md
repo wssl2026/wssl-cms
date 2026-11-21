@@ -2,7 +2,7 @@
 title: Core Weekday Open Training (Free with Core Registration)
 path: training-schedules/core-weekday-open-training
 legacyUrl: /schedules/training-schedules/core-weekday-open-training/
-updated: 2026-10-17
+updated: 2026-11-14
 ---
 
 ## **Fall 2026 (October through November)**
@@ -25,20 +25,12 @@ All age groups (U6 through U19) may attend each session.
 
 </div>
 
-Monday, October 19th at 74th Street/Riverside Park, 5:00-6:00pm
+Monday, November 16th at 74th Street/Riverside Park, 3:30-4:30pm
 
-Tuesday, October 20th at 71st Street/Riverside Park, 3:45-4:45pm
+Tuesday, November 17th at 74th Street/Riverside Park, 3:30-4:30pm
 
-Tuesday, October 20th at 71st Street/Riverside Park, 5:00-6:00pm
+Wednesday, November 18th at 74th Street/Riverside Park, 3:30-4:30pm
 
-Wednesday, October 21st at 71st Street/Riverside Park, 3:45-4:45pm
+Thursday, November 19th at 74th Street/Riverside Park, 3:30-4:30pm
 
-Wednesday, October 21st at 71st Street/Riverside Park, 5:00-6:00pm
-
-Thursday, October 22nd at 71st Street/Riverside Park, 3:45-4:45pm
-
-Thursday, October 22nd at 71st Street/Riverside Park, 5:00-6:00pm
-
-Friday, October 23rd at Frederick Douglass Playground Field, 3:45-4:45pm
-
-Friday, October 23rd at Frederick Douglass Playground Field, 5:00-6:00pm
+Friday, November 20th at 74th Street/Riverside Park, 3:30-4:30pm

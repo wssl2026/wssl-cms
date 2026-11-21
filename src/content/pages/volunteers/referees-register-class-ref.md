@@ -2,7 +2,7 @@
 title: Online and In-person Referee Classes
 path: referees/register-class-ref
 legacyUrl: /volunteers/referees/register-class-ref/
-updated: 2026-09-27
+updated: 2026-11-01
 sidebar: |-
   ![](/assets/legacy/Image/referees/ref4.jpg)
 
@@ -67,9 +67,7 @@ b) Once you have completed the online component, attend a **40-minute "WSSL 8U O
 
 The next 8U Official seminar will be held:
 
-**Friday, October 2nd at 6pm**
-
-**Join via Zoom link:** [https://zoom.us/j/94429828374?pwd=SzhITmRuAEZJvhsSXRrXd4DbD5tacd.1](https://zoom.us/j/94429828374?pwd=SzhITmRuAEZJvhsSXRrXd4DbD5tacd.1)
+**No classes currently scheduled; email RRA@wssl.org if you need to attend an 8U Zoom Seminar**
 
 \
 **LEVEL 2:** The **Regional Referee** **\- Online + In-Person Companion Course** is our second-level course. You will be eligible to referee games up to and including 12U after completing this course.

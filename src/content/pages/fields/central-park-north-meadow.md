@@ -2,7 +2,7 @@
 title: Central Park North Meadow
 path: central-park-north-meadow
 legacyUrl: /fields/central-park-north-meadow/
-updated: 2023-09-14
+updated: 2026-11-08
 ---
 
 ### LOCATION/ACCESS TO FIELDS
@@ -13,7 +13,7 @@ Note that Field 1 is the first field that you come to when you walk in from West
 
 Do not enter the fields before the Parks Department has opened the fields.
 
-No cleats are allowed at these fields - turf shoes and sneakers only.
+U9 and older players are allowed to wear cleats/studs (non-metal only) at these fields.
 
 ![](/assets/legacy/Image/Fields/Central-Park-North-Meadow-Field-Map.jpg)
 

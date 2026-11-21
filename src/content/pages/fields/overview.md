@@ -2,10 +2,10 @@
 title: Overview
 path: overview
 legacyUrl: /fields/overview/
-updated: 2024-03-31
+updated: 2026-11-08
 ---
 
-We have the privilege of playing on natural grass and artificial turf fields in Riverside Park, Central Park, Randall's Island, and a few others throughout the city. We work closely with the NYC Department of Parks and Recreation, the Central Park Conservancy, the Riverside Park Conservancy and the Randall's Island Park Alliance to care for and improve them.
+We have the privilege of playing on natural grass and artificial turf pitches in Riverside Park, Central Park, Randall's Island, and a few others throughout the city. We work closely with the NYC Department of Parks and Recreation, the Central Park Conservancy, the Riverside Park Conservancy and the Randall's Island Park Alliance to care for and improve them.
 
 Information on these pages gives you locations for each field, any special considerations, as well as instructions for the set up, break down and maintenance of the fields. If you want to find out what field your child plays on and on what day, see [DIVISIONS](/programs/core/divisions/).
 
@@ -15,10 +15,10 @@ Information on these pages gives you locations for each field, any special consi
 - No dogs allowed on or near any fields.
 - No bicycles allowed on any fields. Please chain them to the OUTSIDE of the fence.
 - Turf shoes are allowed on all fields.
-- No cleats are allowed for ages U6-U8. Players should wear sneakers or turf shoes.
-- Soccer cleats (NOT baseball or football cleats) may only be worn on turf fields (except at Riverbank State Park) and for travel/tournament teams (even if on grass fields).
+- U6-U8 players may not wear cleats/studs and should wear sneakers or turf shoes.
+- Only non-metal cleats/studs may be worn on grass and turf pitches, except at Riverbank State Park (must wear turf shoes).
 
-Turf fields are Thomas Jefferson (114 & 1st), Frederick Douglass (101 & Amsterdam) and the 101st, 103rd and 107th street fields in Riverside Park. Grass fields are Central Park, the 74th Street track field and 71st Street field in Riverside Park, Van Cortlandt Park and most of our fields on Randall's Island.
+Turf pitches are Thomas Jefferson (114 & 1st), Frederick Douglass (101 & Amsterdam) and the 101st, 103rd and 107th street fields in Riverside Park. Grass fields are Central Park, the 74th Street track field and 71st Street field in Riverside Park, and Van Cortlandt Park.  Randall's Island includes turf and grass.
 
 ### Equipment
 
