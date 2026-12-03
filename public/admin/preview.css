@@ -169,7 +169,7 @@ section[data-key-path='body'] pre code {
 }
 
 /* ---- Legacy page styling, mirrored from src/styles/global.css ------------------------- */
-body { font-weight: 700; }
+body { font-weight: 500; }
 
 /* Heading 3 = the navy banner used as a section heading on most pages. */
 h3 {

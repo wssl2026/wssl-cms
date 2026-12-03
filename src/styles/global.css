@@ -11,11 +11,13 @@
 .prose a[href$=".pdf"]::after { content: " (PDF)"; font-size: 0.8em; color: var(--color-navy); }
 
 /* ---- Legacy page styling, kept on purpose ------------------------------------------------
-   The old theme (custom.css) set the whole site in bold and every page was written for that
-   look; the same file turned Bootstrap's .alert-info into the navy banner that serves as the
-   section heading on almost every page. The migration maps those banners to Heading 3 and
-   keeps the coloured callout boxes as small HTML blocks; these rules give them their look. */
-body { font-weight: 700; }
+   The old theme (custom.css) turned Bootstrap's .alert-info into the navy banner that serves
+   as the section heading on almost every page. The migration maps those banners to Heading 3
+   and keeps the coloured callout boxes as small HTML blocks; these rules give them their look.
+   The old theme also set all body text in bold (700), which left **bold** with no contrast;
+   editors asked for 500 instead. PT Sans ships only 400 and 700, so 500 draws the regular
+   face and bold text draws the 700 face. Nav, card and footer headings set their own bold. */
+body { font-weight: 500; }
 
 /* Heading 3 = the navy banner. Editors reach it from the ordinary heading menu. */
 .prose h3 {
