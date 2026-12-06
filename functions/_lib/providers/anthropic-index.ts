@@ -63,6 +63,14 @@ export const supportsFallbacks = (model: string) => /^claude-(sonnet-5-5|opus-5|
 /** Pages replayed from earlier answers, newest answers first, so old turns can't crowd out new. */
 export const MAX_REPLAYED_PAGES = 8;
 export const REPLAY_TOOL_ID_PREFIX = 'toolu_replay_';
+/** Why the page search ended: the model chose to answer, a cut-off tool call, a refusal, or the round limit. */
+export type SearchStop = 'answered' | 'truncated' | 'refused' | 'rounds';
+/** Appended as a mid-conversation system message on the answer turn (tools are off there). */
+export const ANSWER_NOW =
+  'Page reading is finished. Write your answer now from the pages above and the page map. If they do not cover the question, say so and point the visitor to the Contact page (/about/contact/).';
+/** Shown only if both answer passes came back with no text. */
+export const EMPTY_ANSWER_TEXT =
+  "Sorry, I couldn't put an answer together just now. Please try asking again, or see the [Contact page](/about/contact/) to reach the league.";
 
 export const READ_PAGES_TOOL: Anthropic.Beta.BetaTool = {
   name: READ_PAGES_TOOL_NAME,
@@ -203,25 +211,28 @@ export async function* anthropicIndexEvents(
     outputTokens += usage.output_tokens ?? 0;
   }
 
-  while (rounds < MAX_TOOL_ROUNDS) {
+  /**
+   * One tool turn on `turnModel`. Returns why the search should stop, or `tools` when the model
+   * asked for pages (they are read and appended, and another turn may follow).
+   */
+  async function toolTurn(turnModel: string): Promise<SearchStop | 'tools'> {
     const response = await client.beta.messages.create(
-      { ...shared, model, output_config: { effort: ANTHROPIC_EFFORT }, max_tokens: TOOL_TURN_MAX_TOKENS, messages: [...messages] },
+      { ...shared, model: turnModel, output_config: { effort: ANTHROPIC_EFFORT }, max_tokens: TOOL_TURN_MAX_TOKENS, messages: [...messages] },
       { signal },
     );
     turns += 1;
     addUsage(response.usage);
     if (response.stop_reason === 'refusal') {
       if (response.model) served = response.model;
-      refused = true;
-      break;
+      return 'refused';
     }
     const toolUses = response.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === 'tool_use');
-    if (toolUses.length === 0) break; // the model wants to answer; let the streaming turn do it
+    if (toolUses.length === 0) return 'answered'; // the model wants to answer; the streaming turn does it
     if (response.stop_reason === 'max_tokens') {
       // The tool input may have been cut short. Not run, and not appended either — a tool_use
       // without its result would make the next request malformed. Answer from the map alone.
-      log?.({ event: 'anthropic_tool_turn_truncated', model });
-      break;
+      log?.({ event: 'anthropic_tool_turn_truncated', model: turnModel });
+      return 'truncated';
     }
     rounds += 1;
     messages.push({ role: 'assistant', content: response.content });
@@ -243,34 +254,75 @@ export async function* anthropicIndexEvents(
       results.push({ type: 'tool_result', tool_use_id: use.id, content: JSON.stringify({ pages }) });
     }
     messages.push({ role: 'user', content: results });
+    return 'tools';
   }
 
+  let stop: SearchStop = 'rounds';
+  while (rounds < MAX_TOOL_ROUNDS) {
+    const outcome = await toolTurn(model);
+    if (outcome === 'tools') continue;
+    stop = outcome;
+    break;
+  }
+  // The search model chose to answer from the map alone. A stronger answer model asked to write
+  // from nothing but the map tends to want a page it can no longer fetch (tools are off on the
+  // answer turn) and returns no text at all, so it gets one tool turn of its own first.
+  let answerModelSearched = false;
+  if (stop === 'answered' && read.length === 0 && replayed.size === 0 && models.answer !== model) {
+    answerModelSearched = true;
+    const outcome = await toolTurn(models.answer);
+    if (outcome === 'refused') stop = 'refused';
+  }
+  refused = stop === 'refused';
+
   let answer = '';
+  let emptyAnswer = false;
   if (!refused) {
-    const fallback = supportsFallbacks(models.answer) ? { betas: [FALLBACK_BETA], fallbacks: 'default' as const } : {};
-    const stream = client.beta.messages.stream(
-      {
-        ...shared,
-        ...fallback,
-        model: models.answer,
-        output_config: { effort: models.answerEffort },
-        max_tokens: ANSWER_MAX_TOKENS,
-        tool_choice: { type: 'none' },
-        messages: [...messages],
-      },
-      { signal },
-    );
-    for await (const event of stream) {
-      if (event.type === 'content_block_delta' && event.delta.type === 'text_delta' && event.delta.text) {
-        answer += event.delta.text;
-        yield { type: 'text', text: event.delta.text };
+    // Pass 1: the answer model, told that reading is over. Pass 2, only if pass 1 wrote nothing:
+    // the search model, which has always answered from the map when it had to.
+    const passes: { model: string; effort: Effort; nudge: boolean }[] = [
+      { model: models.answer, effort: models.answerEffort, nudge: true },
+      ...(models.answer !== model ? [{ model, effort: ANTHROPIC_EFFORT, nudge: false }] : []),
+    ];
+    for (const pass of passes) {
+      const fallback = supportsFallbacks(pass.model) ? { betas: [FALLBACK_BETA], fallbacks: 'default' as const } : {};
+      const passMessages: Anthropic.Beta.BetaMessageParam[] = pass.nudge
+        ? [...messages, { role: 'system', content: ANSWER_NOW }]
+        : [...messages];
+      const stream = client.beta.messages.stream(
+        {
+          ...shared,
+          ...fallback,
+          model: pass.model,
+          output_config: { effort: pass.effort },
+          max_tokens: ANSWER_MAX_TOKENS,
+          tool_choice: { type: 'none' },
+          messages: passMessages,
+        },
+        { signal },
+      );
+      for await (const event of stream) {
+        if (event.type === 'content_block_delta' && event.delta.type === 'text_delta' && event.delta.text) {
+          answer += event.delta.text;
+          yield { type: 'text', text: event.delta.text };
+        }
       }
+      const final = await stream.finalMessage();
+      turns += 1;
+      addUsage(final.usage);
+      if (final.model) served = final.model;
+      if (final.stop_reason === 'refusal') {
+        refused = true;
+        break;
+      }
+      if (answer.trim()) break;
+      log?.({ event: 'anthropic_empty_answer', model: pass.model, stop_reason: final.stop_reason, search_stop: stop });
     }
-    const final = await stream.finalMessage();
-    turns += 1;
-    addUsage(final.usage);
-    if (final.model) served = final.model;
-    if (final.stop_reason === 'refusal') refused = true;
+    if (!refused && !answer.trim()) {
+      emptyAnswer = true;
+      answer = EMPTY_ANSWER_TEXT;
+      yield { type: 'text', text: EMPTY_ANSWER_TEXT };
+    }
   }
   if (refused) yield { type: 'text', text: REFUSAL_TEXT };
 
@@ -288,6 +340,9 @@ export async function* anthropicIndexEvents(
     cached_tokens: cachedTokens,
     candidates_tokens: outputTokens,
     turns,
+    search_stop: stop,
+    ...(answerModelSearched ? { answer_model_searched: true } : {}),
+    ...(emptyAnswer ? { empty_answer: true } : {}),
     ...(refused ? { refused: true } : {}),
   });
 

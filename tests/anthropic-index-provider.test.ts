@@ -1,7 +1,9 @@
 import {
   ANSWER_MAX_TOKENS,
+  ANSWER_NOW,
   ANTHROPIC_EFFORT,
   DEFAULT_ANTHROPIC_MODEL,
+  EMPTY_ANSWER_TEXT,
   FALLBACK_BETA,
   MAX_REPLAYED_PAGES,
   READ_PAGES_TOOL,
@@ -32,6 +34,8 @@ const index: IndexEntry[] = [
   { title: 'Contact', url: corpus[1].url, section: 'about', summary: 'Who to email.', headings: [] },
 ];
 const history = [{ role: 'user' as const, content: 'How do refunds work?' }];
+/** The system message appended to the answer-model turn. */
+const nudge = { role: 'system', content: ANSWER_NOW };
 
 /** Eight pages, so the per-call and per-question caps can actually bite. */
 const manyCorpus: CorpusDoc[] = Array.from({ length: 8 }, (_, i) => ({
@@ -69,6 +73,8 @@ interface FakeOpts {
   events?: any[];
   /** What `finalMessage()` resolves to. */
   final?: any;
+  /** Per-call overrides for successive `messages.stream` calls; falls back to `events`/`final`. */
+  streams?: { events?: any[]; final?: any }[];
 }
 
 function fakeClient(opts: FakeOpts = {}) {
@@ -89,10 +95,12 @@ function fakeClient(opts: FakeOpts = {}) {
         return r ?? textResponse();
       },
       stream: (params: any, options?: any) => {
+        const s = opts.streams?.[streamCalls.length] ?? {};
         streamCalls.push({ params, options });
+        const evs = s.events ?? events;
         return {
-          async *[Symbol.asyncIterator]() { for (const e of events) yield e; },
-          finalMessage: async () => opts.final ?? textResponse('', { usage: usage(200, 40, 150) }),
+          async *[Symbol.asyncIterator]() { for (const e of evs) yield e; },
+          finalMessage: async () => s.final ?? opts.final ?? textResponse('', { usage: usage(200, 40, 150) }),
           abort: () => { aborted = true; },
         } as any;
       },
@@ -177,8 +185,8 @@ describe('Claude index mode: request shape', () => {
     expect(params.output_config).toEqual({ effort: 'medium' });
     expect(params.betas).toEqual([FALLBACK_BETA]);
     expect(params.fallbacks).toBe('default');
-    // The answer model sees the search model's tool round, page text included.
-    expect(params.messages).toEqual(client.createCalls[1].params.messages);
+    // The answer model sees the search model's tool round, page text included, then the nudge.
+    expect(params.messages).toEqual([...client.createCalls[1].params.messages, nudge]);
     expect(logs[0]).toMatchObject({ search_model: DEFAULT_ANTHROPIC_MODEL, answer_model: 'claude-sonnet-5-5' });
   });
 
@@ -255,6 +263,7 @@ describe('Claude index mode: the answer', () => {
       event: 'chat_index_mode', provider: 'anthropic', model: 'claude-haiku-5-5',
       search_model: 'claude-haiku-5-5', answer_model: 'claude-haiku-5-5',
       rounds: 0, pages_read: 0, replayed_pages: 0, prompt_tokens: 450, cached_tokens: 150, candidates_tokens: 50, turns: 2,
+      search_stop: 'answered',
     }]);
   });
 
@@ -269,7 +278,7 @@ describe('Claude index mode: the answer', () => {
       role: 'user',
       content: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: JSON.stringify({ pages: [{ url: corpus[1].url, title: 'Contact', text: 'Email the registrar.' }] }) }],
     });
-    expect(client.streamCalls[0].params.messages).toEqual(second);
+    expect(client.streamCalls[0].params.messages).toEqual([...second, nudge]);
     expect(events.filter((e) => e.type === 'citation')).toEqual([
       { type: 'citation', title: 'Contact', url: corpus[1].url, quote: '' },
       { type: 'citation', title: 'Refund Policy', url: corpus[0].url, quote: '' },
@@ -321,9 +330,76 @@ describe('Claude index mode: the answer', () => {
     const client = fakeClient({ responses: [toolResponse([corpus[0].url], { stop: 'max_tokens' })] });
     const { logs, events } = await run(client);
     expect(client.createCalls).toHaveLength(1);
-    expect(client.streamCalls[0].params.messages).toEqual([{ role: 'user', content: 'How do refunds work?' }]);
+    expect(client.streamCalls[0].params.messages).toEqual([{ role: 'user', content: 'How do refunds work?' }, nudge]);
     expect(logs[0]).toEqual({ event: 'anthropic_tool_turn_truncated', model: DEFAULT_ANTHROPIC_MODEL });
     expect(events[0].type).toBe('text');
+  });
+});
+
+describe('Claude index mode: never a blank answer', () => {
+  const split = { ANTHROPIC_ANSWER_MODEL: 'claude-sonnet-5-5', ANTHROPIC_ANSWER_EFFORT: 'medium' };
+
+  it('when the search model reads nothing, the answer model gets one tool turn, and its pages are read and cited', async () => {
+    const client = fakeClient({ responses: [textResponse(), toolResponse([corpus[1].url])], events: [textDelta('Email them.')] });
+    const { events, logs } = await run(client, { env: split });
+    expect(client.createCalls.map((c) => c.params.model)).toEqual([DEFAULT_ANTHROPIC_MODEL, 'claude-sonnet-5-5']);
+    expect(client.createCalls[1].params).not.toHaveProperty('tool_choice');
+    expect(client.createCalls[1].params.output_config).toEqual({ effort: 'low' });
+    expect(client.streamCalls).toHaveLength(1);
+    expect(client.streamCalls[0].params.messages.at(-2).content[0]).toMatchObject({ type: 'tool_result', tool_use_id: 'toolu_1' });
+    expect(events.filter((e) => e.type === 'citation')).toEqual([{ type: 'citation', title: 'Contact', url: corpus[1].url, quote: '' }]);
+    expect(logs.at(-1)).toMatchObject({ search_stop: 'answered', answer_model_searched: true, pages_read: 1, rounds: 1, turns: 3 });
+  });
+
+  it('the answer model may also answer from the map; nothing is appended and the answer streams', async () => {
+    const client = fakeClient({ responses: [textResponse(), textResponse()] });
+    await run(client, { env: split });
+    expect(client.createCalls).toHaveLength(2);
+    expect(client.streamCalls[0].params.messages).toEqual([{ role: 'user', content: 'How do refunds work?' }, nudge]);
+  });
+
+  it('gives the answer model no extra turn when pages were read, replayed, or there is only one model', async () => {
+    const replayedHistory: ClientMessage[] = [
+      { role: 'user', content: 'q1' },
+      { role: 'assistant', content: 'a1', sources: [corpus[1].url] },
+      { role: 'user', content: 'How do refunds work?' },
+    ];
+    const replay = fakeClient();
+    await run(replay, { env: split, history: replayedHistory });
+    expect(replay.createCalls).toHaveLength(1);
+    const single = fakeClient();
+    await run(single);
+    expect(single.createCalls).toHaveLength(1);
+  });
+
+  it('an empty answer is written again by the search model, without the nudge or fallbacks', async () => {
+    const client = fakeClient({ streams: [{ events: [] }, {}] });
+    const { events, logs } = await run(client, { env: split });
+    expect(client.streamCalls).toHaveLength(2);
+    const retry = client.streamCalls[1].params;
+    expect(retry.model).toBe(DEFAULT_ANTHROPIC_MODEL);
+    expect(retry.output_config).toEqual({ effort: 'low' });
+    expect(retry).not.toHaveProperty('fallbacks');
+    expect(retry.messages).toEqual([{ role: 'user', content: 'How do refunds work?' }]);
+    expect(events[0]).toEqual({ type: 'text', text: expect.stringContaining('Refunds close after week 3.') });
+    expect(logs).toContainEqual({ event: 'anthropic_empty_answer', model: 'claude-sonnet-5-5', stop_reason: 'end_turn', search_stop: 'answered' });
+    expect(logs.at(-1)).not.toHaveProperty('empty_answer');
+  });
+
+  it('if both passes are empty, says so instead of sending nothing', async () => {
+    const client = fakeClient({ events: [] });
+    const { events, logs } = await run(client, { env: split });
+    expect(client.streamCalls).toHaveLength(2);
+    expect(events[0]).toEqual({ type: 'text', text: EMPTY_ANSWER_TEXT });
+    expect(events.at(-1)).toMatchObject({ type: 'done' });
+    expect(logs.at(-1)).toMatchObject({ event: 'chat_index_mode', empty_answer: true });
+  });
+
+  it('with one model, an empty answer gets the fallback line after a single pass', async () => {
+    const client = fakeClient({ events: [] });
+    const { events } = await run(client);
+    expect(client.streamCalls).toHaveLength(1);
+    expect(events[0]).toEqual({ type: 'text', text: EMPTY_ANSWER_TEXT });
   });
 });
 
