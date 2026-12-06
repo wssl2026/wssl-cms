@@ -3,6 +3,7 @@ import { marked } from 'marked';
 import BaseLayout from './BaseLayout.astro';
 import nav from '../data/nav.json';
 import { breadcrumbFor } from '../lib/breadcrumb';
+import type { IndexGroup } from '../lib/section-index';
 
 interface Props {
   title: string;
@@ -11,8 +12,10 @@ interface Props {
   url: string;
   /** Optional Markdown for the side column (photos, link lists), from the page's `sidebar` field. */
   sidebar?: string;
+  /** Links listed under the body; only given for a page whose body is empty. */
+  sectionIndex?: IndexGroup[];
 }
-const { title, description, url, sidebar } = Astro.props;
+const { title, description, url, sidebar, sectionIndex = [] } = Astro.props;
 const crumbs = breadcrumbFor(nav.items, url, title);
 // Sidebar Markdown comes from the CMS, the same trusted source as the page body.
 const sidebarHtml = sidebar?.trim() ? (marked.parse(sidebar, { async: false }) as string) : '';
@@ -40,13 +43,23 @@ const prose = 'prose prose-lg max-w-none prose-a:text-navy prose-headings:text-n
         <aside class={`page-sidebar order-2 lg:order-1 lg:col-span-4 xl:col-span-3 ${prose} prose-base`} set:html={sidebarHtml} />
         <article class="order-1 lg:order-2 lg:col-span-8 xl:col-span-9">
           <h1 class="text-3xl font-bold text-navy mb-6">{title}</h1>
-          <div class={prose}><slot /></div>
+          <div class={prose}><slot />{sectionIndex.map((g) => (
+            <>
+              {g.heading && <h3>{g.href ? <a href={g.href}>{g.heading}</a> : g.heading}</h3>}
+              <ul class="list-none pl-0">{g.links.map((l) => <li class="my-1 pl-0"><a href={l.href}>{l.label}</a></li>)}</ul>
+            </>
+          ))}</div>
         </article>
       </div>
     ) : (
       <article class="mx-auto max-w-4xl">
         <h1 class="text-3xl font-bold text-navy mb-6">{title}</h1>
-        <div class={prose}><slot /></div>
+        <div class={prose}><slot />{sectionIndex.map((g) => (
+            <>
+              {g.heading && <h3>{g.href ? <a href={g.href}>{g.heading}</a> : g.heading}</h3>}
+              <ul class="list-none pl-0">{g.links.map((l) => <li class="my-1 pl-0"><a href={l.href}>{l.label}</a></li>)}</ul>
+            </>
+          ))}</div>
       </article>
     )}
   </div>

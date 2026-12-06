@@ -2,6 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import PageLayout from '../layouts/PageLayout.astro';
 import { urlFor } from '../lib/pages';
+import { sectionIndexFor } from '../lib/section-index';
+import nav from '../data/nav.json';
 
 export async function getStaticPaths() {
   const pages = await getCollection('pages', (p) => !p.data.draft);
@@ -13,7 +15,11 @@ export async function getStaticPaths() {
 
 const { page } = Astro.props;
 const { Content } = await render(page);
+const url = urlFor(page.id, page.data.path);
+// A page left empty (the section pages Schedules, Registration, Fields, About…) lists its
+// section's pages from the menu, so it is never blank and never goes out of date.
+const sectionIndex = page.body?.trim() ? [] : sectionIndexFor(nav.items, url);
 ---
-<PageLayout title={page.data.title} description={page.data.description} url={urlFor(page.id, page.data.path)} sidebar={page.data.sidebar}>
+<PageLayout title={page.data.title} description={page.data.description} url={url} sidebar={page.data.sidebar} sectionIndex={sectionIndex}>
   <Content />
 </PageLayout>

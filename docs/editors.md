@@ -25,6 +25,7 @@ Ignore **Work with Local Repository**: that button only appears to developers ru
 ## Page styles carried over from the old site
 - **Blue banner headings**: the navy bar with white text that heads most sections is **Heading 3**. Put the cursor on the line, open the heading menu in the toolbar and pick Heading 3. Heading 2 is a plain large heading, as before.
 - **Bold text**: ordinary text is regular weight, so **bold** (the B button) stands out, for example the step titles on Become a Coach. The old site set everything in bold; the new site does not.
+- **Section pages** (Schedules, Registration, Fields, About, Coaches, Training Schedules): leave the body empty and the page lists the pages under it in the menu, kept up to date automatically. Type anything in the body and your text replaces the list.
 - **Indent**: the quote button indents a paragraph; it does not put it in italics or draw a bar beside it.
 - **Coloured callout boxes** (the green or red notices): these are small HTML blocks. To add one, switch the content box to its **Markdown** view and paste, on its own lines with a blank line above and below:
 
