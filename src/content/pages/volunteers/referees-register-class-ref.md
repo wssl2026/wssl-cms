@@ -37,17 +37,17 @@ Referee Certification Classes
 \
 Before enrolling for any class, AYSO requires that all volunteers have:**\
 \
-1) Registered on the [WSSL.org website](http://inleague.wssl.org/) under Player & Volunteer **Registration**. This includes players who want to also be a referee (player registration is not sufficient). Registration as a volunteer kicks off an annual background check for adult volunteers which is a legal requirement. Volunteers under 18 years of age do not need a background check; and, \
+1\) Registered on the [WSSL.org website](http://inleague.wssl.org/) under Player & Volunteer **Registration**. This includes players who want to also be a referee (player registration is not sufficient). Registration as a volunteer kicks off an annual background check for adult volunteers which is a legal requirement. Volunteers under 18 years of age do not need a background check; and, \
 \
-2) Completed the online **Safe Haven** course; and,\
+2\) Completed the online **Safe Haven** course; and,\
 \
-3) Completed the online **CDC Concussion Awareness** courses. See below.\
+3\) Completed the online **CDC Concussion Awareness** courses. See below.\
 \
-4) Volunteers over 18 years old must also complete the **SafeSport** online course. Unlike Safe Haven, this is an annual requirement. Please visit [SafeSport](/volunteers/volunteers/safesport/) for more information and instructions on taking the class.
+4\) Volunteers over 18 years old must also complete the **SafeSport** online course. Unlike Safe Haven, this is an annual requirement. Please visit [SafeSport](/volunteers/volunteers/safesport/) for more information and instructions on taking the class.
 
 </div>
 
-Next, pick the level of referee certificate that is relevant to your needs:\
+Next, pick the level of referee certificate that is relevant to your needs:
 
 **LEVEL 1 (Beginners):** The **8U Official** online course is the entry-level course for volunteers with little or no refereeing experience (including even talented players of the game!). You will be eligible to referee games in 6U, 7U and 8U after completing this course and the other requirements. We love it when coaches are also certified referees, and also welcome players and siblings who are at least 10 years old.
 

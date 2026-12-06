@@ -61,9 +61,9 @@ We strive to create a positive environment based on mutual respect rather than a
 It is important for WSSL players and their families to always exercise discretion when using social networking media. Posts regarding WSSL, teammates, other teams, coaches, trainers, referees, games, etc. must always be respectful, sportsmanlike, and must never reflect poorly on WSSL. In other words, if you wouldn’t say it face-to-face, don’t post it.
 
 Cyberbullying will not be tolerated. This includes:\
-1)    Sending mean messages or harassing someone.\
-2)    Posting comments that are mean, not true, or create rumors.\
-3)    Sharing an embarrassing photo of someone else.\
+1\)    Sending mean messages or harassing someone.\
+2\)    Posting comments that are mean, not true, or create rumors.\
+3\)    Sharing an embarrassing photo of someone else.\
 \
 **Treat others as you want to be treated and pause before you post.**<a id="publicity"></a>
 

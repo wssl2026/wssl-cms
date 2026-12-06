@@ -42,4 +42,4 @@ Show that the saved page on the site matches the preview, including the banner a
 
 ## After launch
 
-Nothing changes for the editors except the address: `https://www.wssl.org/admin/`. The webmaster deletes the practice page before launch (it is listed in the README's pre-launch checklist).
+Nothing changes for the editors: keep using `https://wssl-cms.pages.dev/admin/`. The email sign-in only works on that address, because wssl.org's DNS is managed in inLeague's Cloudflare account; `https://www.wssl.org/admin/` just forwards there. Saves still go live on www.wssl.org within a minute or two. The practice page was deleted at launch.

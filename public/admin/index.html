@@ -6,6 +6,12 @@
   <meta name="robots" content="noindex" />
   <title>WSSL Site Editor</title>
   <link href="/admin/config.yml" type="application/yaml" rel="cms-config-url" />
+  <script>
+    // Cloudflare Access can only guard hostnames in the account that owns their DNS zone.
+    // wssl.org's zone belongs to inLeague's account, so the editor sign-in only works on
+    // the pages.dev address; send editors there from the public domain.
+    if (/(^|\.)wssl\.org$/.test(location.hostname)) location.replace('https://wssl-cms.pages.dev/admin/');
+  </script>
 </head>
 <body>
   <script>window.CMS_MANUAL_INIT = true;</script>

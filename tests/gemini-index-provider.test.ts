@@ -469,7 +469,7 @@ describe('gemini provider — index retrieval mode: logging and errors', () => {
     const out = await collectStream(eventsToStream(indexProvider(client).stream(history, corpus, { kv: fakeKV() })));
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ type: 'error', status: 400, code: 'ApiError' });
-    expect(out[0].detail).toContain('API key not valid');
+    expect(out[0]).not.toHaveProperty('detail'); // the upstream message stays in the log
     spy.mockRestore();
   });
 

@@ -29,11 +29,11 @@ updated: 2025-01-07
 <div class="alert">
 
 To register for a winter training session:\
-1) Log into your WSSL in-league account\
-2) Choose Events from the side menus\
-3) Click on Event List\
-4) Scroll to find the session you are looking for\
-5) Click the link to register<a id="coresched"></a>
+1\) Log into your WSSL in-league account\
+2\) Choose Events from the side menus\
+3\) Click on Event List\
+4\) Scroll to find the session you are looking for\
+5\) Click the link to register<a id="coresched"></a>
 
 </div>
 

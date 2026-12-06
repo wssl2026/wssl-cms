@@ -347,7 +347,7 @@ describe('gemini provider — streaming, citations and logging', () => {
 });
 
 describe('gemini provider — errors and cancellation', () => {
-  it('surfaces an upstream 4xx as the shared error event with status and detail', async () => {
+  it('surfaces an upstream 4xx as the shared error event with status, not the upstream message', async () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const client = fakeClient({ generateThrows: [apiError('API key not valid. Please pass a valid API key.', 400)] });
     const provider = createGeminiProvider({ GEMINI_API_KEY: 'bad', GEMINI_RETRIEVAL: 'cache' }, () => client as any);
@@ -360,7 +360,7 @@ describe('gemini provider — errors and cancellation', () => {
       status: 400,
       code: 'ApiError',
     });
-    expect(out[0].detail).toContain('API key not valid');
+    expect(out[0]).not.toHaveProperty('detail'); // the upstream message stays in the log
     expect(JSON.parse(spy.mock.calls[0][0] as string).event).toBe('chat_upstream_error');
     spy.mockRestore();
   });

@@ -4,7 +4,7 @@ export type ClientEvent =
   | { type: 'text'; text: string }
   | { type: 'citation'; title: string; url: string; quote: string }
   | { type: 'done'; served_by?: string }
-  | { type: 'error'; message: string; status?: number; code?: string; detail?: string };
+  | { type: 'error'; message: string; status?: number; code?: string };
 
 /**
  * Internal-only (Task 19): a provider's `done` event may carry token usage so the handler can
@@ -81,10 +81,9 @@ export function eventsToStream(source: ProviderStream, opts?: EventsToStreamOpti
         }));
         const status = (err as { status?: number })?.status;
         const name = (err as Error)?.name;
-        // Diagnostic metadata only (HTTP status + SDK error class), never the upstream message.
-        // 4xx validation messages are safe to surface (they never carry credentials) and are the only way to diagnose a bad request from the client side.
-        const detail = status && status >= 400 && status < 500 && status !== 401 ? String((err as Error)?.message ?? '').slice(0, 300) : undefined;
-        send({ type: 'error', message: ERROR_TEXT, ...(status ? { status } : {}), ...(name && name !== 'Error' ? { code: name } : {}), ...(detail ? { detail } : {}) });
+        // Diagnostic metadata only (HTTP status + SDK error class), never the upstream message;
+        // the message itself is in the log line above.
+        send({ type: 'error', message: ERROR_TEXT, ...(status ? { status } : {}), ...(name && name !== 'Error' ? { code: name } : {}) });
       } finally {
         const status: StreamComplete['status'] = errored ? 'error' : text === REFUSAL_TEXT ? 'refusal' : 'ok';
         try {

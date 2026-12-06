@@ -96,6 +96,21 @@ describe('Sveltia admin page', () => {
     expect(html).not.toContain('//cdn.');
     expect(html).not.toMatch(/<script[^>]+src="https?:/);
   });
+  it('sends editors from the public domain to the Access-protected pages.dev editor', () => {
+    const line = html.split('\n').find((l) => l.includes('location.replace('));
+    expect(line).toBeDefined();
+    const run = (hostname: string) => {
+      let target: string | undefined;
+      new Function('location', line!)({ hostname, replace: (u: string) => { target = u; } });
+      return target;
+    };
+    expect(run('www.wssl.org')).toBe('https://wssl-cms.pages.dev/admin/');
+    expect(run('wssl.org')).toBe('https://wssl-cms.pages.dev/admin/');
+    expect(run('wssl-cms.pages.dev')).toBeUndefined();
+    expect(run('abc123.wssl-cms.pages.dev')).toBeUndefined();
+    expect(run('localhost')).toBeUndefined();
+    expect(run('notwssl.org')).toBeUndefined();
+  });
   it('pins the editor to an exact version, never a floating range', () => {
     expect(pkg.dependencies['@sveltia/cms']).toMatch(/^\d+\.\d+\.\d+$/);
   });

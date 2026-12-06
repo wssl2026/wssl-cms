@@ -17,7 +17,7 @@ West Side Soccer League is looking always looking to provide rewarding volunteer
 
 Youth referees can officiate games at two levels depending upon their training:
 
-- **U8 Official, Safe Haven and Concussion Awareness** -- These courses are required to referee at the U6, U7 and U8 levels. They are also a prerequisite for taking the Basic Referee class. (minimum age is 10 years old)\
+- **U8 Official, Safe Haven and Concussion Awareness** -- These courses are required to referee at the U6, U7 and U8 levels. They are also a prerequisite for taking the Basic Referee class. (minimum age is 10 years old)
 
 - **Regional Referee Training** -- After taking the U8 Official course, this additional course is required to referee at the U9 level and above. At this level teams play with goalkeepers, follow the offside law and we begin using Assistant Referees. (minimum age is 12)
 
@@ -48,9 +48,9 @@ Part 1: Parents register their child as a Youth Referee Volunteer
 2. Make sure that your teen volunteer has a unique email address that is used only by them and not shared with parents or other family members. \
     To add your teen ref, log in to your [WSSL in-league account](http://inleague.wssl.org/) and click on Family Profile. Click the green **Add New User** button and follow the prompts to provide the information about the teen referee.
 
-3. Under volunteer options, select "Referee". The system will automatically recognize your teen as a teen referee based on their birthdate.\
+3. Under volunteer options, select "Referee". The system will automatically recognize your teen as a teen referee based on their birthdate.
 
-4. Click the green **Register Volunteers** button and follow the prompts. Once on the Volunteer Preferences page, check the box for Referee, and add the divisions that your teen wants to work in. This is used for communication purposes, and in fact referees can officiate games in any division for which they are certified.\
+4. Click the green **Register Volunteers** button and follow the prompts. Once on the Volunteer Preferences page, check the box for Referee, and add the divisions that your teen wants to work in. This is used for communication purposes, and in fact referees can officiate games in any division for which they are certified.
 
 5. **Log out**. Do not go straight to the online training, otherwise the training will be credited to your email address and account, and not to your teen referee.
 

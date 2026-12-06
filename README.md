@@ -25,7 +25,7 @@ Pages runs `npm run build` on every push to `main`, including every save from th
 Everything below is a placeholder in the repo and must be filled in by whoever deploys the site:
 
 - **Cloudflare Access** — editors sign in to `/admin` with their email address and a one-time code, and never need a GitHub account. In Zero Trust → Access → Applications → **Add an application → Self-hosted**:
-  - Domain `www.wssl.org`, paths `/admin` and `/api/cms` (one application with both paths, or two applications — either way both must be covered, or the editor API is open).
+  - Domain `wssl-cms.pages.dev`, paths `/admin` and `/api/cms` (one application with both paths, or two applications — either way both must be covered). Access can only guard hostnames whose DNS zone is in the same Cloudflare account, and wssl.org's zone is in inLeague's account, so editors use the pages.dev address; `public/admin/index.html` forwards `www.wssl.org/admin/` there, and on www.wssl.org `/api/cms` answers 401 because no Access JWT ever arrives.
   - Policy: **Allow**, with `Emails` listing each editor, or `Emails ending in` `@wssl.org`.
   - Identity provider: **One-time PIN**.
   - Copy the application's **Application Audience (AUD) tag** into `CF_ACCESS_AUD` in `wrangler.toml`, and the team domain (Zero Trust → Settings → Custom Pages, e.g. `wssl.cloudflareaccess.com`) into `CF_ACCESS_TEAM_DOMAIN`.
@@ -40,7 +40,6 @@ Everything below is a placeholder in the repo and must be filled in by whoever d
 - **Ask WSSL's model** — `LLM_PROVIDER` in `wrangler.toml` is `anthropic` (the alternative is `gemini`; any other value makes the widget answer "temporarily unavailable" and logs `chat_provider_misconfigured`). `ANTHROPIC_MODEL` is `claude-haiku-5-5` and `ANTHROPIC_RETRIEVAL` is `index` (the alternative is `cache`, which uses the Sonnet 5 whole-corpus path; see "How Ask WSSL answers" and Cost). The Gemini settings (`GEMINI_MODEL`, `GEMINI_RETRIEVAL`) stay in the file so switching back is one line; `npm run check-gemini-model` confirms a Gemini key can call that model.
 - **`DAILY_CAP`** (plain var, default `200`) — the number of Ask WSSL questions answered per UTC day before the widget answers "reached its daily limit". Raise or lower it after watching the first week; see Cost below.
 - **Question log** (optional) — set `QUESTION_LOG_URL` in `wrangler.toml` and the `QUESTION_LOG_SECRET` Pages secret to log every Ask WSSL question to a Google Sheet. See "Question log (Google Sheet)" below. Off by default — leave both unset to skip this.
-- **Practice page** — `src/content/pages/about/editor-practice.md` is a sandbox for editor training on staging (see `docs/editor-training.md`). Delete it before launch; it is not in the menu but it is on the site and in the assistant's page index.
 - **`docs/runbook.md`** — operations runbook, written in Task 12 at deploy time. It does not exist yet.
 
 ## How `/admin` signs editors in

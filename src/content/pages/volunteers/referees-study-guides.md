@@ -29,7 +29,7 @@ sidebar: |-
 
 **National Referee Program Manual (2021)**
 
-- [Manual](https://ayso1ref.com/lib1/pdf/2021_National_Referee_Program_Manual.pdf)\
+- [Manual](https://ayso1ref.com/lib1/pdf/2021_National_Referee_Program_Manual.pdf)
 
 **U6, U7, U8 Q&A Session (April 2021)**
 
