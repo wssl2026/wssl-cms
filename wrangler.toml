@@ -17,6 +17,11 @@ LLM_PROVIDER = "anthropic"
 # see MODEL in functions/_lib/chat.ts). Any other value is treated as "index".
 ANTHROPIC_MODEL = "claude-haiku-5-5"
 ANTHROPIC_RETRIEVAL = "index"
+# Index mode can split the work: ANTHROPIC_MODEL (Haiku) picks the pages, and this model reads
+# them and writes the answer, at this effort (low | medium | high). Remove both lines to have
+# Haiku do everything at low effort.
+ANTHROPIC_ANSWER_MODEL = "claude-sonnet-5-5"
+ANTHROPIC_ANSWER_EFFORT = "medium"
 
 # The Gemini provider, kept configured so switching back is one line. Run
 # `npm run check-gemini-model` once to confirm GEMINI_MODEL exists for the key.

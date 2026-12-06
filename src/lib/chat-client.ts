@@ -4,7 +4,8 @@ export type ClientEvent =
   | { type: 'done'; served_by?: string }
   | { type: 'error'; message: string; status?: number; code?: string; detail?: string };
 
-export interface ChatMessage { role: 'user' | 'assistant'; content: string }
+/** `sources`: the page URLs an answer cited, sent back so the next question can show them to the model again. */
+export interface ChatMessage { role: 'user' | 'assistant'; content: string; sources?: string[] }
 
 export function parseSseChunk(buffer: string): { events: ClientEvent[]; rest: string } {
   const frames = buffer.split('\n\n');

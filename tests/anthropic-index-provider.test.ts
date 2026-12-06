@@ -2,13 +2,21 @@ import {
   ANSWER_MAX_TOKENS,
   ANTHROPIC_EFFORT,
   DEFAULT_ANTHROPIC_MODEL,
+  FALLBACK_BETA,
+  MAX_REPLAYED_PAGES,
   READ_PAGES_TOOL,
+  REPLAY_TOOL_ID_PREFIX,
   TOOL_TURN_MAX_TOKENS,
   createAnthropicIndexProvider,
+  replayHistory,
+  resolveModels,
+  supportsFallbacks,
 } from '../functions/_lib/providers/anthropic-index';
+import { corpusByPath } from '../functions/_lib/gemini-corpus';
 import type { AnthropicIndexClient } from '../functions/_lib/providers/anthropic-index';
 import { INDEX_PREAMBLE, MAX_PAGES_PER_CALL, MAX_PAGES_PER_QUESTION, MAX_TOOL_ROUNDS, NO_SUCH_PAGE, PAGE_BUDGET_REACHED } from '../functions/_lib/read-pages';
 import { SYSTEM_PROMPT } from '../functions/_lib/chat';
+import type { ClientMessage } from '../functions/_lib/chat';
 import { renderIndex } from '../functions/_lib/index-types';
 import type { IndexEntry } from '../functions/_lib/index-types';
 import type { CorpusDoc } from '../functions/_lib/corpus-types';
@@ -73,7 +81,7 @@ function fakeClient(opts: FakeOpts = {}) {
     createCalls,
     streamCalls,
     get aborted() { return aborted; },
-    messages: {
+    beta: { messages: {
       create: async (params: any, options?: any) => {
         createCalls.push({ params, options });
         const r = opts.responses?.[n++];
@@ -88,7 +96,7 @@ function fakeClient(opts: FakeOpts = {}) {
           abort: () => { aborted = true; },
         } as any;
       },
-    },
+    } },
   };
   return client;
 }
@@ -98,10 +106,13 @@ function fakeKV() {
   return { get: async (k: string) => store.get(k) ?? null, put: async (k: string, v: string) => { store.set(k, v); } } as any;
 }
 
-async function run(client: AnthropicIndexClient, opts: { corpus?: CorpusDoc[]; index?: IndexEntry[]; env?: Record<string, string> } = {}) {
+async function run(
+  client: AnthropicIndexClient,
+  opts: { corpus?: CorpusDoc[]; index?: IndexEntry[]; env?: Record<string, string>; history?: ClientMessage[] } = {},
+) {
   const logs: Record<string, unknown>[] = [];
   const provider = createAnthropicIndexProvider({ ANTHROPIC_API_KEY: 'k', ...(opts.env ?? {}) }, opts.index ?? index, () => client);
-  const stream = provider.stream(history, opts.corpus ?? corpus, { kv: fakeKV(), log: (l) => logs.push(l) });
+  const stream = provider.stream(opts.history ?? history, opts.corpus ?? corpus, { kv: fakeKV(), log: (l) => logs.push(l) });
   const events: ProviderEvent[] = [];
   for await (const e of stream.events) events.push(e);
   return { provider, stream, events, logs };
@@ -145,6 +156,90 @@ describe('Claude index mode: request shape', () => {
     await run(client, { env: { ANTHROPIC_MODEL: ' claude-sonnet-5-5 ' } });
     expect(client.createCalls[0].params.model).toBe('claude-sonnet-5-5');
   });
+
+  it('with no answer model set, answers on the search model at low effort with no fallbacks', async () => {
+    const client = fakeClient();
+    await run(client);
+    const { params } = client.streamCalls[0];
+    expect(params.model).toBe(DEFAULT_ANTHROPIC_MODEL);
+    expect(params.output_config).toEqual({ effort: 'low' });
+    expect(params).not.toHaveProperty('fallbacks');
+    expect(params).not.toHaveProperty('betas');
+  });
+
+  it('searches with ANTHROPIC_MODEL and answers with ANTHROPIC_ANSWER_MODEL at ANTHROPIC_ANSWER_EFFORT, with refusal fallbacks', async () => {
+    const client = fakeClient({ responses: [toolResponse([corpus[0].url]), textResponse()] });
+    const { logs } = await run(client, { env: { ANTHROPIC_ANSWER_MODEL: 'claude-sonnet-5-5', ANTHROPIC_ANSWER_EFFORT: 'Medium' } });
+    expect(client.createCalls.map((c) => c.params.model)).toEqual([DEFAULT_ANTHROPIC_MODEL, DEFAULT_ANTHROPIC_MODEL]);
+    expect(client.createCalls.every((c) => c.params.output_config.effort === 'low')).toBe(true);
+    const { params } = client.streamCalls[0];
+    expect(params.model).toBe('claude-sonnet-5-5');
+    expect(params.output_config).toEqual({ effort: 'medium' });
+    expect(params.betas).toEqual([FALLBACK_BETA]);
+    expect(params.fallbacks).toBe('default');
+    // The answer model sees the search model's tool round, page text included.
+    expect(params.messages).toEqual(client.createCalls[1].params.messages);
+    expect(logs[0]).toMatchObject({ search_model: DEFAULT_ANTHROPIC_MODEL, answer_model: 'claude-sonnet-5-5' });
+  });
+
+  it('ignores an unknown ANTHROPIC_ANSWER_EFFORT', () => {
+    expect(resolveModels({ ANTHROPIC_API_KEY: 'k', ANTHROPIC_ANSWER_EFFORT: 'max' }).answerEffort).toBe('low');
+    expect(supportsFallbacks('claude-haiku-5-5')).toBe(false);
+    expect(supportsFallbacks('claude-sonnet-5-5')).toBe(true);
+  });
+});
+
+describe('Claude index mode: earlier answers keep their pages', () => {
+  const twoTurns: ClientMessage[] = [
+    { role: 'user', content: 'Can girls play on boys teams?' },
+    { role: 'assistant', content: 'Yes.', sources: [corpus[1].url, 'https://www.wssl.org/nope/'] },
+    { role: 'user', content: 'How do refunds work?' },
+  ];
+
+  it('replays the pages an earlier answer cited as the read_pages round in front of it', async () => {
+    const client = fakeClient();
+    const { logs } = await run(client, { history: twoTurns });
+    const id = `${REPLAY_TOOL_ID_PREFIX}1`;
+    expect(client.createCalls[0].params.messages).toEqual([
+      { role: 'user', content: 'Can girls play on boys teams?' },
+      { role: 'assistant', content: [{ type: 'tool_use', id, name: 'read_pages', input: { urls: [corpus[1].url] } }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, content: JSON.stringify({ pages: [{ url: corpus[1].url, title: 'Contact', text: 'Email the registrar.' }] }) }] },
+      { role: 'assistant', content: 'Yes.' },
+      { role: 'user', content: 'How do refunds work?' },
+    ]);
+    expect(logs[0]).toMatchObject({ replayed_pages: 1, pages_read: 0 });
+  });
+
+  it('a replayed page asked for again costs no budget and is cited', async () => {
+    const client = fakeClient({ responses: [toolResponse([corpus[1].url]), textResponse()], events: [textDelta('Email them.')] });
+    const { events, logs } = await run(client, { history: twoTurns });
+    expect(events.filter((e) => e.type === 'citation')).toEqual([{ type: 'citation', title: 'Contact', url: corpus[1].url, quote: '' }]);
+    expect(logs[0]).toMatchObject({ pages_read: 1 });
+  });
+
+  it('shows each page once, newest answers first, up to MAX_REPLAYED_PAGES', () => {
+    const many: ClientMessage[] = [
+      { role: 'user', content: 'q1' },
+      { role: 'assistant', content: 'a1', sources: manyUrls.slice(0, 6) },
+      { role: 'user', content: 'q2' },
+      { role: 'assistant', content: 'a2', sources: manyUrls.slice(4, 8) },
+      { role: 'user', content: 'q3' },
+    ];
+    const byPath = corpusByPath(manyCorpus);
+    const replayed = new Map();
+    const out = replayHistory(many, byPath, replayed);
+    const urlsAt = (i: number) => (out[i].content as any[])[0].input.urls;
+    // a2's four pages first (newest), then a1 gets what's left of the budget, skipping p5/p6.
+    expect(out.map((m) => m.role)).toEqual(['user', 'assistant', 'user', 'assistant', 'user', 'assistant', 'user', 'assistant', 'user']);
+    expect(urlsAt(1)).toEqual(manyUrls.slice(0, 4));
+    expect(urlsAt(5)).toEqual(manyUrls.slice(4, 8));
+    expect(replayed.size).toBe(MAX_REPLAYED_PAGES);
+  });
+
+  it('leaves history without sources untouched', () => {
+    const out = replayHistory(twoTurns.map(({ role, content }) => ({ role, content })), corpusByPath(corpus), new Map());
+    expect(out).toEqual(twoTurns.map(({ role, content }) => ({ role, content })));
+  });
 });
 
 describe('Claude index mode: the answer', () => {
@@ -158,7 +253,8 @@ describe('Claude index mode: the answer', () => {
     ]);
     expect(logs).toEqual([{
       event: 'chat_index_mode', provider: 'anthropic', model: 'claude-haiku-5-5',
-      rounds: 0, pages_read: 0, prompt_tokens: 450, cached_tokens: 150, candidates_tokens: 50, turns: 2,
+      search_model: 'claude-haiku-5-5', answer_model: 'claude-haiku-5-5',
+      rounds: 0, pages_read: 0, replayed_pages: 0, prompt_tokens: 450, cached_tokens: 150, candidates_tokens: 50, turns: 2,
     }]);
   });
 

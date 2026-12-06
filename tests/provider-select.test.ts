@@ -23,31 +23,31 @@ vi.mock('@google/genai/web', () => ({
 
 vi.mock('@anthropic-ai/sdk', () => ({
   default: class {
-    // Index mode (the default): a tool turn that asks for nothing, then the streamed answer.
-    messages = {
-      create: async (params: any) => ({
-        id: 'msg_1', type: 'message', role: 'assistant', model: params.model,
-        content: [{ type: 'text', text: 'no pages needed' }], stop_reason: 'end_turn', stop_sequence: null,
-        usage: { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
-      }),
-      stream: (params: any) => ({
-        async *[Symbol.asyncIterator]() {
-          yield { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'claude says hello' } };
-        },
-        finalMessage: async () => ({ stop_reason: 'end_turn', model: params.model, content: [], usage: { input_tokens: 1, output_tokens: 1 } }),
-        abort: () => {},
-      }),
-    };
-    // Cache mode (ANTHROPIC_RETRIEVAL=cache): the whole corpus as documents, on the beta client.
+    // Both retrieval modes use the beta client. Index mode (the default) declares the
+    // read_pages tool: a tool turn that asks for nothing, then the streamed answer. Cache mode
+    // (ANTHROPIC_RETRIEVAL=cache) sends the whole corpus as documents, with no tools.
     beta = {
       messages: {
-        stream: () => ({
-          async *[Symbol.asyncIterator]() {
-            yield { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'claude (cache mode) says hello' } };
-          },
-          finalMessage: async () => ({ stop_reason: 'end_turn', model: 'claude-sonnet-5', usage: { input_tokens: 1 } }),
-          abort: () => {},
+        create: async (params: any) => ({
+          id: 'msg_1', type: 'message', role: 'assistant', model: params.model,
+          content: [{ type: 'text', text: 'no pages needed' }], stop_reason: 'end_turn', stop_sequence: null,
+          usage: { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
         }),
+        stream: (params: any) => params.tools
+          ? {
+              async *[Symbol.asyncIterator]() {
+                yield { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'claude says hello' } };
+              },
+              finalMessage: async () => ({ stop_reason: 'end_turn', model: params.model, content: [], usage: { input_tokens: 1, output_tokens: 1 } }),
+              abort: () => {},
+            }
+          : {
+              async *[Symbol.asyncIterator]() {
+                yield { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'claude (cache mode) says hello' } };
+              },
+              finalMessage: async () => ({ stop_reason: 'end_turn', model: 'claude-sonnet-5', usage: { input_tokens: 1 } }),
+              abort: () => {},
+            },
       },
     };
   },

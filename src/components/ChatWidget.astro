@@ -201,7 +201,7 @@ const suggestions = [
       }
       // An empty assistant turn would be rejected by the API on the next
       // question, so only remember a turn that actually said something.
-      if (text.trim()) history.push({ role: 'assistant', content: text });
+      if (text.trim()) history.push({ role: 'assistant', content: text, ...(sources.size ? { sources: [...sources.keys()].slice(0, 6) } : {}) });
       history = history.slice(-20);
       try { sessionStorage.setItem(STORAGE, JSON.stringify(history)); } catch { /* storage unavailable */ }
       send.disabled = false; input.disabled = false; input.focus(); scroll();

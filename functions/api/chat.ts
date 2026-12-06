@@ -14,8 +14,12 @@ import type { QuestionLogEnv } from '../_lib/question-log';
 
 interface Env extends QuestionLogEnv {
   ANTHROPIC_API_KEY: string;
-  /** Overrides the Claude model in index mode; default claude-haiku-5-5. */
+  /** The Claude search model in index mode (picks pages); default claude-haiku-5-5. */
   ANTHROPIC_MODEL?: string;
+  /** The Claude model that writes the answer in index mode; defaults to ANTHROPIC_MODEL. */
+  ANTHROPIC_ANSWER_MODEL?: string;
+  /** Effort for the answer turn: low (default), medium or high. */
+  ANTHROPIC_ANSWER_EFFORT?: string;
   /** `index` (default) or `cache` — the Claude provider's retrieval mode. See README "How Ask WSSL answers". */
   ANTHROPIC_RETRIEVAL?: string;
   GEMINI_API_KEY: string;

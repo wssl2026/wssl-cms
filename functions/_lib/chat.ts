@@ -19,10 +19,27 @@ How to answer:
 - Registration, payments, rosters, team assignments and game schedules live on inLeague (https://inleague.wssl.org). Send people there for anything account-specific; you cannot see their account.
 - Do not give medical, legal or safety-incident advice. For player-safety concerns point to the Safety page (/registration/safety/) and SafeSport (/volunteers/volunteers/safesport/).
 - If a question is unrelated to WSSL or youth soccer, or is abusive, politely say you only help with WSSL questions.
+- Answer the latest question. Your earlier answers in this conversation were checked against the pages read for them at the time; do not revisit, correct or retract them unless the user asks about one. If they do, read the relevant pages again before changing an answer.
 - Latency-sensitive; begin your visible answer immediately.
 - Do not include internal or system XML tags in your response.`;
 
-export interface ClientMessage { role: 'user' | 'assistant'; content: string }
+/**
+ * One turn of the visitor's conversation. `sources` (assistant turns only) are the page URLs
+ * that answer was built from, sent back by the widget so the next question can show the model
+ * those pages again — without them the model sees its old answers with nothing behind them and
+ * starts disowning them.
+ */
+export interface ClientMessage { role: 'user' | 'assistant'; content: string; sources?: string[] }
+export const MAX_SOURCES_PER_TURN = 6;
+const MAX_SOURCE_CHARS = 300;
+
+/** Optional, never rejects: anything that isn't a short string is dropped. */
+function validSources(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .filter((u): u is string => typeof u === 'string' && u.length > 0 && u.length <= MAX_SOURCE_CHARS)
+    .slice(0, MAX_SOURCES_PER_TURN);
+}
 
 export function validateHistory(input: unknown): ClientMessage[] | { error: string } {
   if (!Array.isArray(input) || input.length === 0) return { error: 'messages must be a non-empty array' };
@@ -31,7 +48,8 @@ export function validateHistory(input: unknown): ClientMessage[] | { error: stri
     if (!m || (m.role !== 'user' && m.role !== 'assistant')) return { error: 'invalid role' };
     if (typeof m.content !== 'string' || m.content.trim() === '') return { error: 'empty message' };
     if (m.content.length > MAX_MESSAGE_CHARS) return { error: `messages must be under ${MAX_MESSAGE_CHARS} characters` };
-    out.push({ role: m.role, content: m.content.trim() });
+    const sources = m.role === 'assistant' ? validSources(m.sources) : [];
+    out.push({ role: m.role, content: m.content.trim(), ...(sources.length ? { sources } : {}) });
   }
   if (out.at(-1)!.role !== 'user') return { error: 'last message must be from the user' };
   let kept = out.slice(-MAX_TURNS);

@@ -1,4 +1,4 @@
-import { validateHistory, validateSession, buildMessages, buildRequest, SYSTEM_PROMPT, MODEL, MAX_MESSAGE_CHARS } from '../functions/_lib/chat';
+import { validateHistory, validateSession, buildMessages, buildRequest, SYSTEM_PROMPT, MODEL, MAX_MESSAGE_CHARS, MAX_SOURCES_PER_TURN } from '../functions/_lib/chat';
 
 const corpus = [
   { title: 'A', url: 'https://www.wssl.org/a/', text: 'aaa' },
@@ -15,6 +15,22 @@ describe('validateHistory', () => {
     expect(validateHistory([{ role: 'user', content: '' }])).toHaveProperty('error');
     expect(validateHistory([{ role: 'user', content: 'x'.repeat(MAX_MESSAGE_CHARS + 1) }])).toHaveProperty('error');
     expect(validateHistory([{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }])).toHaveProperty('error');
+  });
+  it('keeps the sources of assistant turns, dropping junk, and never rejects over them', () => {
+    const out = validateHistory([
+      { role: 'user', content: 'q', sources: ['https://www.wssl.org/a/'] },
+      { role: 'assistant', content: 'a', sources: ['https://www.wssl.org/a/', 7, '', 'x'.repeat(301), ...Array(9).fill('https://www.wssl.org/b/')] },
+      { role: 'assistant', content: 'b', sources: 'nope' },
+      { role: 'user', content: 'q2' },
+    ]);
+    expect(out).toEqual([
+      { role: 'user', content: 'q' },
+      { role: 'assistant', content: 'a', sources: ['https://www.wssl.org/a/', ...Array(MAX_SOURCES_PER_TURN - 1).fill('https://www.wssl.org/b/')] },
+      { role: 'assistant', content: 'b' },
+      { role: 'user', content: 'q2' },
+    ]);
+    expect((out as any[])[0]).not.toHaveProperty('sources');
+    expect((out as any[])[2]).not.toHaveProperty('sources');
   });
   it('keeps only the most recent turns', () => {
     const long = Array.from({ length: 40 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
