@@ -22,6 +22,15 @@ export const PAGE_BUDGET_REACHED = '(page budget reached)';
 export const INDEX_PREAMBLE =
   'Below is the map of every page on wssl.org. Call `read_pages` with the URLs you need before answering; read at most 4 pages; if the map clearly cannot answer, say so.';
 
+/**
+ * Today's date for the model, in the league's time zone. Without it "next season" and
+ * "registration opens November 21" are read as if no time had passed since the page was written.
+ */
+export function todayLine(now: Date = new Date()): string {
+  const date = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', dateStyle: 'full' }).format(now);
+  return `Today is ${date} in New York. Use it to work out which season is next and whether a date on a page is past or still to come. The home page announcements in the map are the league's latest news.`;
+}
+
 export const READ_PAGES_DESCRIPTION =
   'Fetch the full text of wssl.org pages listed in the map. Pass the URLs exactly as they appear there. Returns one entry per URL.';
 

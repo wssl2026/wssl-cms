@@ -8,7 +8,10 @@ export interface IndexEntry {
   url: string;
   /** First segment of the URL path; `home` for the site root. */
   section: string;
-  /** Frontmatter `description` when the page has a usable one, else the first 200 characters of its body. */
+  /**
+   * Frontmatter `description` when the page has a usable one, else the first 200 characters of
+   * its body. The home page announcements are carried whole (up to 3,000 characters).
+   */
   summary: string;
   /** The page's `##`/`###` headings, at most ten. */
   headings: string[];

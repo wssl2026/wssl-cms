@@ -14,6 +14,7 @@ import {
   READ_PAGES_DESCRIPTION,
   READ_PAGES_TOOL_NAME,
   resolveReadPages,
+  todayLine,
   urlsFromInput,
 } from '../read-pages';
 import type { ReadPage } from '../read-pages';
@@ -31,7 +32,7 @@ import type { LogLine, Provider, ProviderDeps, ProviderStream } from './types';
  * Request shape, and why:
  *  - The system prompt carries the page map and is identical on every question, so it gets a
  *    prompt-cache breakpoint: the map is read back at a tenth of the input price. (Caches are
- *    per model, so with two models each keeps its own copy.)
+ *    per model, so with two models each keeps its own copy.) Today's date follows it, uncached.
  *  - Thinking is left at the model's default (adaptive). The tool turns run at `low` effort
  *    (picking pages from a map is a lookup); the answer runs at ANTHROPIC_ANSWER_EFFORT, which
  *    defaults to the same `low`.
@@ -188,6 +189,8 @@ export async function* anthropicIndexEvents(
       text: `${SYSTEM_PROMPT}\n\n${INDEX_PREAMBLE}\n\n${renderIndex(index)}`,
       cache_control: { type: 'ephemeral', ttl: CACHE_TTL },
     },
+    // After the breakpoint, so a new day does not throw away the cached map.
+    { type: 'text', text: todayLine(deps.now) },
   ];
   const shared = { system, tools: [READ_PAGES_TOOL] };
   const replayed = new Map<string, ReadPage>();

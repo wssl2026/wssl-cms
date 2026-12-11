@@ -16,7 +16,7 @@ import {
 } from '../functions/_lib/providers/anthropic-index';
 import { corpusByPath } from '../functions/_lib/gemini-corpus';
 import type { AnthropicIndexClient } from '../functions/_lib/providers/anthropic-index';
-import { INDEX_PREAMBLE, MAX_PAGES_PER_CALL, MAX_PAGES_PER_QUESTION, MAX_TOOL_ROUNDS, NO_SUCH_PAGE, PAGE_BUDGET_REACHED } from '../functions/_lib/read-pages';
+import { INDEX_PREAMBLE, MAX_PAGES_PER_CALL, MAX_PAGES_PER_QUESTION, MAX_TOOL_ROUNDS, NO_SUCH_PAGE, PAGE_BUDGET_REACHED, todayLine } from '../functions/_lib/read-pages';
 import { SYSTEM_PROMPT } from '../functions/_lib/chat';
 import type { ClientMessage } from '../functions/_lib/chat';
 import { renderIndex } from '../functions/_lib/index-types';
@@ -34,6 +34,8 @@ const index: IndexEntry[] = [
   { title: 'Contact', url: corpus[1].url, section: 'about', summary: 'Who to email.', headings: [] },
 ];
 const history = [{ role: 'user' as const, content: 'How do refunds work?' }];
+/** 02:00 UTC on the 11th is still the evening of the 10th in New York. */
+const NOW = new Date('2026-12-11T02:00:00Z');
 /** The system message appended to the answer-model turn. */
 const nudge = { role: 'system', content: ANSWER_NOW };
 
@@ -120,7 +122,7 @@ async function run(
 ) {
   const logs: Record<string, unknown>[] = [];
   const provider = createAnthropicIndexProvider({ ANTHROPIC_API_KEY: 'k', ...(opts.env ?? {}) }, opts.index ?? index, () => client);
-  const stream = provider.stream(opts.history ?? history, opts.corpus ?? corpus, { kv: fakeKV(), log: (l) => logs.push(l) });
+  const stream = provider.stream(opts.history ?? history, opts.corpus ?? corpus, { kv: fakeKV(), log: (l) => logs.push(l), now: NOW });
   const events: ProviderEvent[] = [];
   for await (const e of stream.events) events.push(e);
   return { provider, stream, events, logs };
@@ -138,7 +140,7 @@ describe('Claude index mode: request shape', () => {
       type: 'text',
       text: `${SYSTEM_PROMPT}\n\n${INDEX_PREAMBLE}\n\n${renderIndex(index)}`,
       cache_control: { type: 'ephemeral', ttl: '1h' },
-    }]);
+    }, { type: 'text', text: todayLine(NOW) }]);
     expect(params.tools).toEqual([READ_PAGES_TOOL]);
     expect(READ_PAGES_TOOL.input_schema).toMatchObject({ type: 'object', required: ['urls'], additionalProperties: false });
     expect(params.output_config).toEqual({ effort: ANTHROPIC_EFFORT });
@@ -146,6 +148,14 @@ describe('Claude index mode: request shape', () => {
     expect(params).not.toHaveProperty('tool_choice');
     expect(params.messages).toEqual([{ role: 'user', content: 'How do refunds work?' }]);
     expect(options.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("tells the model today's date in New York, after the cached block", async () => {
+    const client = fakeClient();
+    await run(client);
+    const { system } = client.createCalls[0].params;
+    expect(system[1].text).toContain('Today is Thursday, December 10, 2026 in New York.');
+    expect(system[1]).not.toHaveProperty('cache_control');
   });
 
   it('streams the answer with the tool declared but switched off, and its own output budget', async () => {

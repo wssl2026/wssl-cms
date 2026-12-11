@@ -10,6 +10,8 @@ import type { IndexEntry } from '../../functions/_lib/index-types';
 /** The shortest description worth trusting; some pages carry `description: "#"` or `xyz`. */
 const MIN_DESCRIPTION_CHARS = 20;
 const SUMMARY_CHARS = 200;
+/** The home page announcements hold the current season dates, so the map carries them whole, within reason. */
+const HOME_SUMMARY_CHARS = 3000;
 const MAX_HEADINGS = 10;
 
 /** Markdown → the words a reader would see. No renderer: this only has to be readable and stable. */
@@ -47,6 +49,7 @@ function headingsOf(text: string): string[] {
 }
 
 function summaryOf(doc: CorpusDoc, description?: string): string {
+  if (sectionOfUrl(doc.url) === 'home') return stripMarkdown(doc.text).slice(0, HOME_SUMMARY_CHARS).trim();
   const described = stripMarkdown(String(description ?? ''));
   // A description shorter than a sentence tells the model nothing; fall back to the page itself.
   if (described.length >= MIN_DESCRIPTION_CHARS) return described.slice(0, SUMMARY_CHARS).trim();

@@ -15,6 +15,8 @@ export interface ProviderDeps {
   /** The USAGE namespace, shared with the daily cap. Providers use it for cache bookkeeping. */
   kv: KVNamespace;
   log?: LogLine;
+  /** The current time; overridable for tests. */
+  now?: Date;
 }
 
 export interface ProviderStream {

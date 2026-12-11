@@ -60,6 +60,16 @@ describe('buildIndex', () => {
     expect(summary.length).toBeGreaterThan(150);
   });
 
+  it('carries the home page announcements whole: the season dates sit past the 200-character cut', () => {
+    const long: CorpusDoc = {
+      ...home,
+      text: `## Registration\n\n${'Please go to the Registration tab. '.repeat(10)}\n\nSpring 2027 Core season dates are April 10 through June 13.`,
+    };
+    expect(buildIndex([long], {})[0].summary).toContain('season dates are April 10 through June 13');
+    // Still bounded, so a very long announcement can't swell the prompt of every question.
+    expect(buildIndex([{ ...home, text: 'word '.repeat(2000) }], {})[0].summary.length).toBeLessThanOrEqual(3000);
+  });
+
   it('collects ## and ### headings only, capped at ten', () => {
     const many: CorpusDoc = {
       title: 'Many',
