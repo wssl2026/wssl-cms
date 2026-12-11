@@ -27,6 +27,16 @@ describe('assetRedirectLines', () => {
   });
 });
 
+describe('assetRedirectLines with an ampersand', () => {
+  it('matches the name written with & and with %26', () => {
+    const lines = assetRedirectLines([{ source: '/sites/wssl/assets/File/Q%26A v01.pdf', local: '/assets/legacy/File/Q-A-v01.pdf' }]);
+    expect(lines).toEqual([
+      '/sites/wssl/assets/File/Q&A%20v01.pdf  /assets/legacy/File/Q-A-v01.pdf  301',
+      '/sites/wssl/assets/File/Q%26A%20v01.pdf  /assets/legacy/File/Q-A-v01.pdf  301',
+    ]);
+  });
+});
+
 describe('STATIC_REDIRECTS', () => {
   it('sends the legacy inLeague paths to the inLeague host', () => {
     expect(STATIC_REDIRECTS).toContain('/inleague/*           https://inleague.wssl.org/:splat  301');
@@ -43,8 +53,10 @@ describe('buildRedirectsFile', () => {
     const file = buildRedirectsFile(downloads);
     const lines = file.split('\n');
     expect(lines[0]).toBe('/sites/wssl/assets/Image/WSSL/g11%20core%20-%201%20(1).jpeg  /assets/legacy/Image/WSSL/g11-core-1-1-.jpeg  301');
-    expect(lines[1]).toBe(ASSET_FALLBACK);
-    expect(lines.slice(2, 2 + STATIC_REDIRECTS.length)).toEqual(STATIC_REDIRECTS);
+    expect(lines[1]).toBe('/sites/default/assets/Image/WSSL/g11%20core%20-%201%20(1).jpeg  /assets/legacy/Image/WSSL/g11-core-1-1-.jpeg  301');
+    expect(lines[2]).toBe(ASSET_FALLBACK);
+    expect(lines[3]).toBe('/sites/default/assets/*  /assets/legacy/:splat  301');
+    expect(lines.slice(4, 4 + STATIC_REDIRECTS.length)).toEqual(STATIC_REDIRECTS);
     expect(file.endsWith('\n')).toBe(true);
     expect(file.endsWith('\n\n')).toBe(false);
   });

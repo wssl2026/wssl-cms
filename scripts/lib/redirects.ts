@@ -1,4 +1,5 @@
 export const STATIC_REDIRECTS = [
+  '/index.cfm            /                      301',
   '/index.cfm/*          /                      301',
   '/blog                 /                      301',
   '/blog/*               /                      301',
@@ -21,6 +22,12 @@ export const STATIC_REDIRECTS = [
 
 export const ASSET_FALLBACK = '/sites/wssl/assets/*  /assets/legacy/:splat  301';
 
+/**
+ * The old site later moved its files from /sites/wssl/assets/ to /sites/default/assets/, and
+ * links to both are out there, so every asset rule is repeated for the second path.
+ */
+export const defaultSiteRule = (line: string) => line.replace('/sites/wssl/', '/sites/default/');
+
 /** One Cloudflare Pages redirect line per migrated asset whose legacy URL differs from its local path. */
 export function assetRedirectLines(downloads: Array<{ source: string; local: string }>): string[] {
   const lines: string[] = [];
@@ -29,12 +36,21 @@ export function assetRedirectLines(downloads: Array<{ source: string; local: str
     const encoded = encodeURI(decoded);
     if (encoded === `/sites/wssl/assets${local.slice('/assets/legacy'.length)}`) continue; // wildcard already handles it
     lines.push(`${encoded}  ${local}  301`);
+    // A literal & is usually linked as %26, which Pages matches as a different path.
+    if (encoded.includes('&')) lines.push(`${encoded.replaceAll('&', '%26')}  ${local}  301`);
   }
   return lines;
 }
 
 export function buildRedirectsFile(downloads: Array<{ source: string; local: string }>): string {
-  return [...assetRedirectLines(downloads), ASSET_FALLBACK, ...STATIC_REDIRECTS].join('\n') + '\n';
+  const assetRules = assetRedirectLines(downloads);
+  return [
+    ...assetRules,
+    ...assetRules.map(defaultSiteRule),
+    ASSET_FALLBACK,
+    defaultSiteRule(ASSET_FALLBACK),
+    ...STATIC_REDIRECTS,
+  ].join('\n') + '\n';
 }
 
 function safeDecode(s: string): string {
