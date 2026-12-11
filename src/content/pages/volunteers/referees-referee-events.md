@@ -1,8 +1,10 @@
 ---
 title: Referee Events
 path: referees/referee-events
-legacyUrl: /volunteers/referees/referee-events/
+description: ''
+draft: false
 updated: 2021-05-20
+legacyUrl: /volunteers/referees/referee-events/
 sidebar: |-
   <div class="alert alert-success">
 
@@ -36,18 +38,6 @@ Referee Q&A sessions often cover interesting topics beyond general questions. So
 <div class="alert">
 
 **Upcoming Events:**
-
-</div>
-
-<div class="alert">
-
-*Referee Social*
-
-</div>
-
-<div class="alert">
-
-We will have a virtual social event on Zoom (BYOB!) before the end of the current season. Details to be announced.
 
 </div>
 
