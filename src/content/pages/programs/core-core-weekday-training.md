@@ -20,7 +20,7 @@ WSSL is very fortunate to have a team of experienced and passionate professional
 
 ### Inclement Weather
 
-All sessions will operate in the rain, but not if there is lightning or if it is completely torrential. Intermittent rain and constant drizzle are considered good conditions. Please check the [FIELD STATUS](https://inleague.wssl.org/inleague/schedule/field-status.cfm) page before heading to the field each week.
+All sessions will operate in the rain, but not if there is lightning or if it is completely torrential. Intermittent rain and constant drizzle are considered good conditions. Please check the [FIELD STATUS](/) on the home page before heading to the field each week.
 
 ### Schedules
 

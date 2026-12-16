@@ -40,7 +40,7 @@ Select "Referee Scheduler".
 
 If you cannot see the schedule, the most likely causes are:
 
-a) You have not registered as a WSSL volunteer for the current season (12 months from August to July) - go to Players / [Player & Volunteer Registration](https://inleague.wssl.org/Registration/Index); or,
+a) You have not registered as a WSSL volunteer for the current season (12 months from August to July) - go to Players / [Player & Volunteer Registration](https://inleague.wssl.org/); or,
 
 b) You have not attended and received credit for a referee class at the required level; or,
 

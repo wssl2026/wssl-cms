@@ -11,7 +11,7 @@ Registration for Spring 2027 will open on November 21, 2026, at 8:00 am.
 
 If you do not have access to the internet, or do not have a credit card or debit card with which to make payment online, please email commissioner@wssl.org for assistance.
 
-### [REGISTER ONLINE FOR](https://inleague.wssl.org/Registration/regStatus) Spring 2027
+### [REGISTER ONLINE FOR](https://inleague.wssl.org/) Spring 2027
 
 <div class="alert alert-danger">
 
