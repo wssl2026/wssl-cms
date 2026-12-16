@@ -44,9 +44,9 @@ a) You have not registered as a WSSL volunteer for the current season (12 months
 
 b) You have not attended and received credit for a referee class at the required level; or,
 
-c) You have not completed the AYSO Safe Haven online course - go to [eTrainU](https://inleague.wssl.org/eTrainU); or,
+c) You have not completed the AYSO Safe Haven online course - go to [eTrainU](https://inleague.wssl.org/app/eTrainU); or,
 
-d) You have not completed the CDC Concussion Awareness online course - go to [eTrainU](https://inleague.wssl.org/eTrainU).
+d) You have not completed the CDC Concussion Awareness online course - go to [eTrainU](https://inleague.wssl.org/app/eTrainU).
 
 e) You need a new Background Check - check your inLeague dashboard
 
