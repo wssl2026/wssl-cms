@@ -10,7 +10,8 @@
     "corpus": "tsx scripts/build-corpus.ts",
     "check-links": "tsx scripts/check-links.ts",
     "check-updates": "tsx scripts/check-updates.ts",
-    "check-gemini-model": "tsx scripts/check-gemini-model.ts"
+    "check-gemini-model": "tsx scripts/check-gemini-model.ts",
+    "check-external-links": "tsx scripts/check-external-links.ts"
   },
   "keywords": [],
   "author": "",
@@ -42,6 +43,7 @@
     "@cloudflare/workers-types": "^5.20260908.1",
     "@mixmark-io/domino": "^2.2.0",
     "@types/turndown": "^5.0.6",
+    "playwright-core": "^1.66.0",
     "turndown": "^7.2.4",
     "turndown-plugin-gfm": "^1.0.2",
     "typescript": "^7.0.2",
