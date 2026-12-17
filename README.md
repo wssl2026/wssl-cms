@@ -40,7 +40,7 @@ Everything below is a placeholder in the repo and must be filled in by whoever d
 - **Ask WSSL's model** — `LLM_PROVIDER` in `wrangler.toml` is `anthropic` (the alternative is `gemini`; any other value makes the widget answer "temporarily unavailable" and logs `chat_provider_misconfigured`). `ANTHROPIC_MODEL` is `claude-haiku-5-5` (picks the pages), `ANTHROPIC_ANSWER_MODEL` is `claude-sonnet-5-5` at `ANTHROPIC_ANSWER_EFFORT = medium` (reads them and writes the answer; remove both lines to answer on Haiku at low effort), and `ANTHROPIC_RETRIEVAL` is `index` (the alternative is `cache`, which uses the Sonnet 5 whole-corpus path; see "How Ask WSSL answers" and Cost). The Gemini settings (`GEMINI_MODEL`, `GEMINI_RETRIEVAL`) stay in the file so switching back is one line; `npm run check-gemini-model` confirms a Gemini key can call that model.
 - **`DAILY_CAP`** (plain var, default `200`) — the number of Ask WSSL questions answered per UTC day before the widget answers "reached its daily limit". Raise or lower it after watching the first week; see Cost below.
 - **Question log** (optional) — set `QUESTION_LOG_URL` in `wrangler.toml` and the `QUESTION_LOG_SECRET` Pages secret to log every Ask WSSL question to a Google Sheet. See "Question log (Google Sheet)" below. Off by default — leave both unset to skip this.
-- **`docs/runbook.md`** — operations runbook, written in Task 12 at deploy time. It does not exist yet.
+- **`docs/runbook.md`** — operations runbook: what is where, who controls what, common problems, open items.
 
 ## How `/admin` signs editors in
 
