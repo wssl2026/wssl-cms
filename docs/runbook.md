@@ -1,7 +1,11 @@
 # www.wssl.org runbook
 
-For whoever handles problems with the WSSL website while the site owner (Wei) is away: a board
-member, a developer, or a Claude session. Last updated 2026-12-17.
+For whoever looks after the WSSL website: a site admin, a board member, a developer, or a Claude
+or Codex session. Last updated 2026-12-17.
+
+A **site admin** can push to the GitHub repository and sign in to the WSSL Cloudflare account.
+Any site admin can do everything in this runbook. To bring in a new one, or if one leaves, see
+"Handing the site over" below.
 
 ## The short version
 
@@ -15,7 +19,7 @@ member, a developer, or a Claude session. Last updated 2026-12-17.
 - To undo a bad change: `git revert <commit>` and push. Never force-push: editors commit to
   `main` all the time.
 - Some things can't be done from the repo: the Cloudflare dashboard, DNS, editor sign-in
-  access, Anthropic billing, inLeague. Write down exactly what is needed and leave it for Wei.
+  access, Anthropic billing, inLeague. Write down exactly what is needed and leave it for a site admin.
 
 ## What is where
 
@@ -42,11 +46,11 @@ board members is in `docs/editors.md`.
 | Thing | Where | Who can change it |
 | --- | --- | --- |
 | Site code and pages | GitHub `wssl2026/wssl-cms` | anyone with push access; editors through `/admin` |
-| Hosting, build, secrets (`ANTHROPIC_API_KEY`, `GITHUB_BOT_TOKEN`, `CMS_SESSION_SECRET`, `QUESTION_LOG_SECRET`) | Cloudflare Pages project `wssl-cms`, in the WSSL Secretary Cloudflare account | Wei |
-| Editor sign-in (who may open `/admin`) | Cloudflare Zero Trust → Access, same account | Wei |
-| DNS for wssl.org: `www` points to `wssl-cms.pages.dev`; a rule sends `wssl.org` to `www.wssl.org` (302) | Cloudflare, in **inLeague's** account | Wei, with inLeague |
+| Hosting, build, secrets (`ANTHROPIC_API_KEY`, `GITHUB_BOT_TOKEN`, `CMS_SESSION_SECRET`, `QUESTION_LOG_SECRET`) | Cloudflare Pages project `wssl-cms`, in the WSSL Secretary Cloudflare account | site admins |
+| Editor sign-in (who may open `/admin`) | Cloudflare Zero Trust → Access, same account | site admins |
+| DNS for wssl.org: `www` points to `wssl-cms.pages.dev`; a rule sends `wssl.org` to `www.wssl.org` (302) | Cloudflare, in **inLeague's** account | inLeague, or a site admin with the access inLeague granted |
 | Registration, schedules, eTrainU, donations (`inleague.wssl.org`) | inLeague | inLeague |
-| Chatbot billing (prepaid credits) | Anthropic Console | Wei |
+| Chatbot API key, usage and billing (prepaid credits) | Anthropic Console | members of WSSL's Anthropic organization |
 | Old site (Mura, `cms.wssl.org`) | inLeague's server, being shut down | inLeague. Nothing on the new site depends on it |
 
 Editors sign in at https://www.wssl.org/admin/, which forwards to https://wssl-cms.pages.dev/admin/.
@@ -99,11 +103,11 @@ reads them and writes the answer. Today's New York date is sent with every quest
 - Daily limit: `DAILY_CAP` in `wrangler.toml` (200 questions per UTC day). Raise it only if real
   families are hitting it.
 - "Unavailable" on every question usually means the Anthropic credit balance ran out. That's
-  for Wei: Anthropic Console → Billing.
+  for a site admin: Anthropic Console → Billing.
 
 ### Editors can't sign in, or can't save
 
-- Can't sign in: their address isn't on the Cloudflare Access list. That's for Wei.
+- Can't sign in: their address isn't on the Cloudflare Access list. That's for a site admin.
 - 403 on every save: `backend.repo` in `public/admin/config.yml` must match `GITHUB_REPO` in
   `wrangler.toml` (`wssl2026/wssl-cms`).
 - Tell editors to use https://www.wssl.org/admin/ and never the old `cms.wssl.org/admin`.
@@ -111,10 +115,10 @@ reads them and writes the answer. Today's New York date is sent with every quest
 ### The whole site is down
 
 1. Open https://wssl-cms.pages.dev/. If it works but www.wssl.org doesn't, it's DNS, which is in
-   inLeague's account. That's for Wei.
-2. If both are broken right after a push, revert that commit and push. Wei can also roll back
+   inLeague's account. That's for a site admin, with inLeague.
+2. If both are broken right after a push, revert that commit and push. A site admin can also roll back
    to an earlier deployment in the Cloudflare Pages dashboard.
-3. Going back to the old site (only Wei, with inLeague, and only while inLeague still runs the
+3. Going back to the old site (a site admin with inLeague, and only while inLeague still runs the
    old server): turn off the wssl.org → www redirect rule, and point `www` back to `wssl.org`
    (proxied).
 
@@ -157,11 +161,62 @@ console.log(r.status, text, "\nsources:", cites.join(" "));
 The site is a Cloudflare Pages site, so `npm run preview` (`wrangler pages dev dist`) serves it
 locally with its functions. The editor and the chatbot need secrets that only Cloudflare has.
 
+## Getting started as a new maintainer
+
+1. Ask a site admin to add your GitHub account to the repository (see the handover list below).
+   Write access is enough for everything day to day: pushing, merging pull requests, running the
+   link check, closing issues.
+2. **Watch** the repository on GitHub, so you get the weekly broken-links issue.
+3. On your computer, with Node 24 and git:
+
+   ```bash
+   git clone https://github.com/wssl2026/wssl-cms.git
+   cd wssl-cms
+   npm ci
+   npm test
+   npm run build
+   npm run dev        # the site at http://localhost:4321
+   ```
+
+4. Read "The short version" at the top, then `README.md` for how the editor and Ask WSSL work.
+
+Small text fixes need none of this: sign in at https://www.wssl.org/admin/ and edit the page like
+any editor (`docs/editors.md`).
+
+Claude Code (on a computer or as a cloud session) reads `CLAUDE.md`; Codex and other AI coding
+tools read `AGENTS.md`. Both hold the same rules. Telling one "From Pedro: '…'. Fix it." is enough
+for most problems.
+
+## Handing the site over
+
+Nothing here should depend on one person. When a new site admin joins, or one leaves, go through
+this list.
+
+| What | Where | Add someone | When someone leaves |
+| --- | --- | --- | --- |
+| The code and pages | GitHub `wssl2026/wssl-cms` | Signed in as `wssl2026`: repository Settings → Collaborators → Add people | Remove them there |
+| The `wssl2026` GitHub account (the only admin; editors' saves go out under its token) | github.com | Keep its login where the board can find it, not with one person | Change its password if they knew it |
+| Hosting, secrets, deploys, rollbacks, editor access | The WSSL Secretary Cloudflare account | Manage account → Members → Invite, as Administrator | Remove them from Members |
+| DNS for wssl.org | inLeague's Cloudflare account | Ask inLeague to give the new admin access | Ask inLeague to remove theirs |
+| Ask WSSL's API key, usage, billing | Anthropic Console | Settings → Members → Invite | Remove them. If the key was theirs, make a new key and replace `ANTHROPIC_API_KEY` in Cloudflare Pages |
+| Ask WSSL question log | The Google Sheet behind `QUESTION_LOG_URL` (README: "Question log") | Share the Sheet | Move the Sheet and its Apps Script to a WSSL Google account first. A new script address means updating `QUESTION_LOG_URL` and the `QUESTION_LOG_SECRET` secret |
+| Editors | Cloudflare Access application for `/admin` | Add their email to the allow policy | Remove it |
+
+Two things expire, and the site breaks quietly when they do:
+
+- **`GITHUB_BOT_TOKEN`** is a fine-grained token on the `wssl2026` account. When it expires,
+  editors can't save. Check the date under `wssl2026` → Settings → Developer settings →
+  Fine-grained tokens. Renew it before then, and paste the new one into the Cloudflare Pages
+  secret.
+- **Anthropic credits** are prepaid. Keep auto-reload on, or every Ask WSSL question fails.
+
+When the list is done, update the top of this file and anything here that names a person.
+
 ## Working from a Claude cloud session
 
 - Start the session on the repository **wssl2026/wssl-cms**. It reads `CLAUDE.md` and this file.
 - A cloud session usually can push only its own branch. Push the branch, open a pull request to
-  `main`, and say so. Wei merges it, from a phone if need be (GitHub app → the pull request → Merge).
+  `main`, and say so. A site admin merges it, from a phone if need be (GitHub app → the pull request → Merge).
 - The session checks the live site with `curl` and the `node` snippet above. Its environment's
   network access must allow `www.wssl.org`, `wssl-cms.pages.dev`, `inleague.wssl.org` and
   `api.github.com`. `npm run check-external-links` also needs the other sites the pages link
@@ -180,14 +235,18 @@ locally with its functions. The editor and the chatbot need secrets that only Cl
   - Referees › Working with Coaches: AYSO's "parents" page moved.
   - Referees › Study Guides: the 2021 National Referee Program Manual site (`ayso1ref.com`) is gone.
   - Referees › Referee Resources: a US Soccer file on Box is gone.
-- **Weekly link check** (`.github/workflows/link-check.yml`): if the file isn't in the repo yet,
-  it's still waiting on Wei's laptop for a GitHub sign-in that allows workflow files. Once it's
-  in, it runs every Monday and opens the issue "Broken links on www.wssl.org" when something breaks.
+- **Weekly link check** (`.github/workflows/link-check.yml`): once it's in the repo, it runs every
+  Monday and opens the issue "Broken links on www.wssl.org" when something breaks. Site admins
+  should **Watch** the repository to get those emails.
 - The home page card still says Spring 2027 registration "opens on November 21". It opened on
   that date, so it should say registration is open.
 - The two tryout sign-up links on the Tryouts page point to inLeague events. Someone signed in to
   inLeague should check they are this season's.
 - The game schedule links (Schedules › Core Games) point at this season's divisions in inLeague.
   Check them once the spring schedule is published.
-- In January 2027: change the wssl.org → www redirect rule from 302 to 301 (DNS, Wei).
+- In January 2027: change the wssl.org → www redirect rule from 302 to 301 (DNS, a site admin).
+- The repository belongs to `wssl2026`, a personal-type GitHub account, so it can have only one
+  admin (whoever has that login). Moving it to a free GitHub organization would let several
+  people be admins. It needs care: the Cloudflare Pages Git connection, `GITHUB_REPO` in
+  `wrangler.toml`, `backend.repo` in `public/admin/config.yml` and the bot token all name it.
 - Facebook links can't be checked automatically; check them by hand now and then.
